@@ -4,13 +4,17 @@ import { useGetLPList } from '../hooks/useGetLPList';
 import { LPCardSkeletonGrid } from '../components/Skeleton';
 import QueryError from '../components/QueryError';
 import { useDebounce } from '../hooks/useDebounce';
+import { useThrottle } from '../hooks/useThrottle';
 
 export default function LPListPage() {
   const [sort, setSort] = useState<'descending' | 'ascending'>('descending');
   const [search, setSearch] = useState('');
   const [searchValueForDebounce, setSearchValueForDebounce] = useState('');
+  const [loadMoreSignal, setLoadMoreSignal] = useState(0);
   const isComposingRef = useRef(false);
   const debouncedQuery = useDebounce(searchValueForDebounce, 500);
+  const throttledLoadMoreSignal = useThrottle(loadMoreSignal, 3000);
+  const handledLoadMoreSignalRef = useRef(0);
   const navigate = useNavigate();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const {
@@ -29,8 +33,8 @@ export default function LPListPage() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
+        if (entry.isIntersecting) {
+          setLoadMoreSignal((signal) => signal + 1);
         }
       },
       { rootMargin: '240px' },
@@ -38,7 +42,15 @@ export default function LPListPage() {
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  }, []);
+
+  useEffect(() => {
+    if (throttledLoadMoreSignal === handledLoadMoreSignalRef.current) return;
+    if (!hasNextPage || isFetchingNextPage) return;
+
+    handledLoadMoreSignalRef.current = throttledLoadMoreSignal;
+    fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, throttledLoadMoreSignal]);
 
   if (isError) return <QueryError message="LP 목록을 불러오지 못했습니다." onRetry={() => refetch()} />;
 
