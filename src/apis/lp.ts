@@ -5,6 +5,7 @@ export interface GetLPListParams {
   sort?: 'ascending' | 'descending';
   cursor?: number;
   limit?: number;
+  search?: string;
 }
 
 export interface GetLPCommentsParams {

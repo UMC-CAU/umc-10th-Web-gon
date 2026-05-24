@@ -3,9 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useGetLPList } from '../hooks/useGetLPList';
 import { LPCardSkeletonGrid } from '../components/Skeleton';
 import QueryError from '../components/QueryError';
+import { useDebounce } from '../hooks/useDebounce';
 
 export default function LPListPage() {
   const [sort, setSort] = useState<'descending' | 'ascending'>('descending');
+  const [search, setSearch] = useState('');
+  const [searchValueForDebounce, setSearchValueForDebounce] = useState('');
+  const isComposingRef = useRef(false);
+  const debouncedQuery = useDebounce(searchValueForDebounce, 500);
   const navigate = useNavigate();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const {
@@ -16,7 +21,7 @@ export default function LPListPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetLPList(sort);
+  } = useGetLPList(sort, debouncedQuery);
 
   useEffect(() => {
     const target = loadMoreRef.current;
@@ -38,11 +43,32 @@ export default function LPListPage() {
   if (isError) return <QueryError message="LP 목록을 불러오지 못했습니다." onRetry={() => refetch()} />;
 
   const lpList = data?.pages.flatMap((page) => page.data?.data || []) || [];
-  const formatDate = (date: string) => new Date(date).toLocaleDateString('ko-KR');
+  const formatDate = (date?: string) => (date ? new Date(date).toLocaleDateString('ko-KR') : '');
 
   return (
     <div className="flex flex-col">
-      <div className="mb-6 flex justify-end">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+
+            if (!isComposingRef.current) {
+              setSearchValueForDebounce(event.target.value);
+            }
+          }}
+          onCompositionStart={() => {
+            isComposingRef.current = true;
+          }}
+          onCompositionEnd={(event) => {
+            isComposingRef.current = false;
+            setSearch(event.currentTarget.value);
+            setSearchValueForDebounce(event.currentTarget.value);
+          }}
+          placeholder="LP 검색"
+          className="w-full rounded border border-gray-600 bg-[#181818] px-4 py-2 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-pink-500 sm:max-w-xs"
+        />
         <div className="flex overflow-hidden rounded border border-gray-600">
           <button
             type="button"
@@ -70,7 +96,7 @@ export default function LPListPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-1 md:grid-cols-4 lg:grid-cols-5">
-          {lpList.map((lp: any) => (
+          {lpList.map((lp) => (
             <div
               key={lp.id}
               onClick={() => navigate(`/lp/${lp.id}`)}
@@ -86,8 +112,8 @@ export default function LPListPage() {
                 <img
                   src={lp.thumbnail}
                   alt={lp.title}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none';
                   }}
                   className="relative z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
