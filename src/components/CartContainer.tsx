@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { calculateTotals, clearCart } from '../features/cart/cartSlice';
+import { calculateTotals } from '../features/cart/cartSlice';
+import { openModal } from '../features/modal/modalSlice';
 import type { AppDispatch, RootState } from '../store';
 import CartItem from './CartItem';
 
@@ -44,7 +45,7 @@ function CartContainer() {
           </div>
           <button
             type="button"
-            onClick={() => dispatch(clearCart())}
+            onClick={() => dispatch(openModal())}
             className="mx-auto mt-8 block rounded-md border border-rose-500 px-6 py-3 text-base font-bold text-rose-500 transition hover:bg-rose-500 hover:text-white"
           >
             장바구니 비우기
