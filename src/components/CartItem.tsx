@@ -1,14 +1,12 @@
-import { useDispatch } from 'react-redux';
 import type { CartItem as CartItemType } from '../constants/cartItems';
-import { decrease, increase, removeItem } from '../features/cart/cartSlice';
-import type { AppDispatch } from '../store';
+import useStore from '../store/useStore';
 
 type CartItemProps = {
   item: CartItemType;
 };
 
 function CartItem({ item }: CartItemProps) {
-  const dispatch = useDispatch<AppDispatch>();
+  const { decrease, increase, removeItem } = useStore();
 
   return (
     <article className="grid grid-cols-[112px_1fr] items-center gap-6 border-b border-slate-200 py-7 last:border-b-0 md:grid-cols-[112px_1fr_164px]">
@@ -26,7 +24,7 @@ function CartItem({ item }: CartItemProps) {
         <p className="mt-1 text-2xl font-bold text-slate-800 md:text-3xl">${item.price}</p>
         <button
           type="button"
-          onClick={() => dispatch(removeItem(item.id))}
+          onClick={() => removeItem(item.id)}
           className="mt-2 text-sm font-semibold text-slate-400 transition hover:text-rose-500"
         >
           삭제
@@ -37,7 +35,7 @@ function CartItem({ item }: CartItemProps) {
         <button
           type="button"
           aria-label={`${item.title} 수량 감소`}
-          onClick={() => dispatch(decrease(item.id))}
+          onClick={() => decrease(item.id)}
           className="flex h-12 w-12 items-center justify-center transition hover:bg-slate-400"
         >
           -
@@ -48,7 +46,7 @@ function CartItem({ item }: CartItemProps) {
         <button
           type="button"
           aria-label={`${item.title} 수량 증가`}
-          onClick={() => dispatch(increase(item.id))}
+          onClick={() => increase(item.id)}
           className="flex h-12 w-12 items-center justify-center transition hover:bg-slate-400"
         >
           +

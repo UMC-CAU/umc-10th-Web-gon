@@ -1,8 +1,7 @@
-import { useSelector } from 'react-redux';
-import type { RootState } from '../store';
+import useStore from '../store/useStore';
 
 function Navbar() {
-  const amount = useSelector((state: RootState) => state.cart.amount);
+  const { amount } = useStore();
 
   return (
     <header className="fixed left-0 top-0 z-10 w-full bg-slate-800 text-white">

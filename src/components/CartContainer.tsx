@@ -1,18 +1,14 @@
 import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { calculateTotals } from '../features/cart/cartSlice';
-import { openModal } from '../features/modal/modalSlice';
-import type { AppDispatch, RootState } from '../store';
+import useStore from '../store/useStore';
 import CartItem from './CartItem';
 
 function CartContainer() {
-  const dispatch = useDispatch<AppDispatch>();
-  const { cartItems, amount, total } = useSelector((state: RootState) => state.cart);
+  const { cartItems, amount, total, calculateTotals, openModal } = useStore();
   const formattedTotal = total.toLocaleString('ko-KR');
 
   useEffect(() => {
-    dispatch(calculateTotals());
-  }, [cartItems, dispatch]);
+    calculateTotals();
+  }, [cartItems, calculateTotals]);
 
   if (cartItems.length === 0) {
     return (
@@ -45,7 +41,7 @@ function CartContainer() {
           </div>
           <button
             type="button"
-            onClick={() => dispatch(openModal())}
+            onClick={openModal}
             className="mx-auto mt-8 block rounded-md border border-rose-500 px-6 py-3 text-base font-bold text-rose-500 transition hover:bg-rose-500 hover:text-white"
           >
             장바구니 비우기

@@ -1,19 +1,15 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { clearCart } from '../features/cart/cartSlice';
-import { closeModal } from '../features/modal/modalSlice';
-import type { AppDispatch, RootState } from '../store';
+import useStore from '../store/useStore';
 
 function Modal() {
-  const dispatch = useDispatch<AppDispatch>();
-  const isOpen = useSelector((state: RootState) => state.modal.isOpen);
+  const { isOpen, clearCart, closeModal } = useStore();
 
   if (!isOpen) {
     return null;
   }
 
   const handleConfirm = () => {
-    dispatch(clearCart());
-    dispatch(closeModal());
+    clearCart();
+    closeModal();
   };
 
   return (
@@ -30,7 +26,7 @@ function Modal() {
         <div className="mt-8 flex justify-center gap-6">
           <button
             type="button"
-            onClick={() => dispatch(closeModal())}
+            onClick={closeModal}
             className="rounded-md bg-slate-200 px-7 py-4 text-xl font-semibold text-slate-700 transition hover:bg-slate-300"
           >
             아니요
