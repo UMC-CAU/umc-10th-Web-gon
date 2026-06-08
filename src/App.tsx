@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import MovieList from './components/MovieList';
 import MovieModal from './components/MovieModal';
 import SearchForm, { type SearchFilters } from './components/SearchForm';
+import MovieDetail from './pages/MovieDetail';
 import type { Movie } from './components/MovieCard';
 
 type TmdbMovie = {
@@ -81,7 +83,7 @@ const initialFilters: SearchFilters = {
   language: 'ko-KR',
 };
 
-function App() {
+function Home() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -202,6 +204,21 @@ function App() {
       <MovieModal movie={selectedMovie} onClose={handleCloseModal} />
     </main>
   );
+}
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Home />,
+  },
+  {
+    path: '/movies/:movieId',
+    element: <MovieDetail />,
+  },
+]);
+
+function App() {
+  return <RouterProvider router={router} />;
 }
 
 export default App;
