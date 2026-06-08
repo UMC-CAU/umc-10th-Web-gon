@@ -9,8 +9,8 @@ function MovieList({ movies, onMovieClick }: MovieListProps) {
   if (movies.length === 0) {
     return (
       <div className="border border-stone-800 bg-stone-950 px-6 py-20 text-center">
-        <p className="text-2xl font-black text-stone-200">검색 결과가 없습니다.</p>
-        <p className="mt-3 text-stone-500">다른 제목이나 필터로 다시 검색해보세요.</p>
+        <p className="text-2xl font-black text-stone-200">영화 제목을 검색해보세요.</p>
+        <p className="mt-3 text-stone-500">검색어를 입력하면 TMDB 영화 목록이 표시됩니다.</p>
       </div>
     );
   }

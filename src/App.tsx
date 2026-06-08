@@ -48,18 +48,18 @@ const fetchTmdbMovies = async (filters: SearchFilters): Promise<Movie[]> => {
   }
 
   const trimmedQuery = filters.query.trim();
-  const endpoint = trimmedQuery ? '/search/movie' : '/movie/popular';
+  if (!trimmedQuery) {
+    return [];
+  }
+
   const searchParams = new URLSearchParams({
+    query: trimmedQuery,
+    include_adult: String(filters.includeAdult),
     language: filters.language,
     page: '1',
   });
 
-  if (trimmedQuery) {
-    searchParams.set('query', trimmedQuery);
-    searchParams.set('include_adult', String(filters.includeAdult));
-  }
-
-  const response = await fetch(`${TMDB_BASE_URL}${endpoint}?${searchParams.toString()}`, {
+  const response = await fetch(`${TMDB_BASE_URL}/search/movie?${searchParams.toString()}`, {
     headers: {
       Authorization: `Bearer ${TMDB_READ_ACCESS_TOKEN}`,
       'Content-Type': 'application/json;charset=utf-8',
@@ -76,7 +76,7 @@ const fetchTmdbMovies = async (filters: SearchFilters): Promise<Movie[]> => {
 };
 
 const initialFilters: SearchFilters = {
-  query: '코난',
+  query: '',
   includeAdult: false,
   language: 'ko-KR',
 };
